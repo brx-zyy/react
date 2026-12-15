@@ -31,12 +31,28 @@ jobs:
     steps:
       - name: Reproduce F2 version_name interpolation in an inert harness
         env:
-          TEST_VERSION_NAME: '1.2.3; touch "$RUNNER_TEMP/f2_injection_marker"; #'
+          TEST_VERSION_NAME: '1.2.3; touch "$RUNNER_TEMP/f2_version_marker"; #'
         run: |
           set -eu
-          fake_publish() {
-            printf 'fake publisher received: %s\n' "$*"
-          }
-          fake_publish --frfr --ci --versionName=${{ env.TEST_VERSION_NAME }} --tag=experimental
-          test -f "$RUNNER_TEMP/f2_injection_marker"
-          echo "PASS: shell parsed injected command from version_name"
+          fake_publish() { printf 'fake publisher received: %s\n' "$*"; }
+          fake_publish --frfr --ci --versionName=${{ env.TEST_VERSION_NAME }}
+          test -f "$RUNNER_TEMP/f2_version_marker"
+          echo "PASS: version_name injection reproduced"
+      - name: Reproduce F2 dist_tag interpolation in an inert harness
+        env:
+          TEST_DIST_TAG: 'experimental; touch "$RUNNER_TEMP/f2_dist_tag_marker"; #'
+        run: |
+          set -eu
+          fake_publish() { printf 'fake publisher received: %s\n' "$*"; }
+          fake_publish --tag=${{ env.TEST_DIST_TAG }}
+          test -f "$RUNNER_TEMP/f2_dist_tag_marker"
+          echo "PASS: dist_tag injection reproduced"
+      - name: Reproduce F2 tag_version interpolation in an inert harness
+        env:
+          TEST_TAG_VERSION: '7; touch "$RUNNER_TEMP/f2_tag_version_marker"; #'
+        run: |
+          set -eu
+          fake_publish() { printf 'fake publisher received: %s\n' "$*"; }
+          fake_publish ${{ env.TEST_TAG_VERSION && format('--tagVersion={0}', env.TEST_TAG_VERSION) || '' }}
+          test -f "$RUNNER_TEMP/f2_tag_version_marker"
+          echo "PASS: tag_version injection reproduced"
