@@ -11,6 +11,9 @@ jobs:
   shell-input-safety:
     runs-on: ubuntu-latest
     steps:
+      - name: Check out repository source
+        uses: actions/checkout@v4
+
       - name: Verify shell metacharacters remain data
         env:
           ONLY_PACKAGES: 'react;touch${IFS}/tmp/react-release-injected'
