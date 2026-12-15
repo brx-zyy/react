@@ -13,7 +13,7 @@ jobs:
     steps:
       - name: Verify shell metacharacters remain data
         env:
-          ONLY_PACKAGES: 'react; touch /tmp/react-release-injected'
+          ONLY_PACKAGES: 'react;touch${IFS}/tmp/react-release-injected'
         run: |
           set -euo pipefail
           publish_args=()
@@ -30,7 +30,7 @@ jobs:
           printf 'arg=<%s>\n' "${publish_args[@]}"
           [[ "${#publish_args[@]}" -eq 2 ]]
           [[ "${publish_args[0]}" == "--onlyPackages" ]]
-          [[ "${publish_args[1]}" == 'react;' ]]
+          [[ "${publish_args[1]}" == 'react;touch${IFS}/tmp/react-release-injected' ]]
           [[ ! -e /tmp/react-release-injected ]]
 
       - name: Verify whitespace-only filters fail closed
