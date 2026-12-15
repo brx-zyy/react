@@ -1,0 +1,41 @@
+name: F1 F2 isolated shell injection validation
+
+on:
+  push:
+    branches:
+      - security-validation/f1-f2-shell-injection
+
+permissions: {}
+
+jobs:
+  validate-f1:
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Reproduce F1 commit_sha interpolation in an inert harness
+        env:
+          TEST_COMMIT_SHA: 'deadbeef; touch "$RUNNER_TEMP/f1_injection_marker"; #'
+        run: |
+          set -eu
+          fake_download() {
+            printf 'fake downloader received: %s\n' "$*"
+          }
+          GH_TOKEN= fake_download --commit=${{ env.TEST_COMMIT_SHA }}
+          test -f "$RUNNER_TEMP/f1_injection_marker"
+          echo "PASS: shell parsed injected command from commit_sha"
+
+  validate-f2:
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Reproduce F2 version_name interpolation in an inert harness
+        env:
+          TEST_VERSION_NAME: '1.2.3; touch "$RUNNER_TEMP/f2_injection_marker"; #'
+        run: |
+          set -eu
+          fake_publish() {
+            printf 'fake publisher received: %s\n' "$*"
+          }
+          fake_publish --frfr --ci --versionName=${{ env.TEST_VERSION_NAME }} --tag=experimental
+          test -f "$RUNNER_TEMP/f2_injection_marker"
+          echo "PASS: shell parsed injected command from version_name"
