@@ -152,21 +152,48 @@ jobs:
         run: scripts/release/prepare-release-from-ci.js --skipTests -r latest --commit=${{ github.sha }}
       - name: Publish semver stable to @latest
         if: ${{ needs.resolve.outputs.release_type == 'stable-latest' }}
+        env:
+          # Keep dispatch input out of generated shell source.
+          ONLY_PACKAGES: ${{ inputs.only_packages }}
+          DRY: ${{ inputs.dry }}
         run: |
-          scripts/release/publish.js \
-            --tag=latest \
-            ${{ inputs.only_packages && format('--onlyPackages={0}', inputs.only_packages) || '' }} \
-            ${{ inputs.dry && '--dry' || '' }}
-      # Backport releases stay on the `@backport` dist-tag — we don't move
-      # @latest, and (under OIDC) we can't add/remove dist-tags after publish
-      # anyway. The tag goes on at publish time and is left in place.
+          publish_args=()
+          if [[ -n "$ONLY_PACKAGES" ]]; then
+            read -r -a package_names <<< "$ONLY_PACKAGES"
+            if (("${#package_names[@]}" == 0)); then
+              echo "only_packages must contain at least one package name when provided." >&2
+              exit 1
+            fi
+            for package_name in "${package_names[@]}"; do
+              publish_args+=(--onlyPackages "$package_name")
+            done
+          fi
+          if [[ "$DRY" == "true" ]]; then
+            publish_args+=(--dry)
+          fi
+          scripts/release/publish.js --tag=latest "${publish_args[@]}"
       - name: Publish semver stable to @backport
         if: ${{ needs.resolve.outputs.release_type == 'stable-backport' }}
+        env:
+          # Keep dispatch input out of generated shell source.
+          ONLY_PACKAGES: ${{ inputs.only_packages }}
+          DRY: ${{ inputs.dry }}
         run: |
-          scripts/release/publish.js \
-            --tag=backport \
-            ${{ inputs.only_packages && format('--onlyPackages={0}', inputs.only_packages) || '' }} \
-            ${{ inputs.dry && '--dry' || '' }}
+          publish_args=()
+          if [[ -n "$ONLY_PACKAGES" ]]; then
+            read -r -a package_names <<< "$ONLY_PACKAGES"
+            if (("${#package_names[@]}" == 0)); then
+              echo "only_packages must contain at least one package name when provided." >&2
+              exit 1
+            fi
+            for package_name in "${package_names[@]}"; do
+              publish_args+=(--onlyPackages "$package_name")
+            done
+          fi
+          if [[ "$DRY" == "true" ]]; then
+            publish_args+=(--dry)
+          fi
+          scripts/release/publish.js --tag=backport "${publish_args[@]}"
 
       # ----- nightly: canary first, then experimental -----
       # NOTE: Intentionally running sequentially because npm will sometimes
@@ -179,11 +206,26 @@ jobs:
       # after publish, so the historical `canary,next` aliasing is gone.
       - name: Publish canary to @canary
         if: ${{ needs.resolve.outputs.release_type == 'nightly' }}
+        env:
+          # Keep dispatch input out of generated shell source.
+          ONLY_PACKAGES: ${{ inputs.only_packages }}
+          DRY: ${{ inputs.dry }}
         run: |
-          scripts/release/publish.js \
-            --tag=canary \
-            ${{ inputs.only_packages && format('--onlyPackages={0}', inputs.only_packages) || '' }} \
-            ${{ inputs.dry && '--dry' || '' }}
+          publish_args=()
+          if [[ -n "$ONLY_PACKAGES" ]]; then
+            read -r -a package_names <<< "$ONLY_PACKAGES"
+            if (("${#package_names[@]}" == 0)); then
+              echo "only_packages must contain at least one package name when provided." >&2
+              exit 1
+            fi
+            for package_name in "${package_names[@]}"; do
+              publish_args+=(--onlyPackages "$package_name")
+            done
+          fi
+          if [[ "$DRY" == "true" ]]; then
+            publish_args+=(--dry)
+          fi
+          scripts/release/publish.js --tag=canary "${publish_args[@]}"
 
       # ----- experimental (nightly + experimental_only) -----
       - name: Stage experimental artifacts
@@ -191,11 +233,26 @@ jobs:
         run: scripts/release/prepare-release-from-ci.js --skipTests -r experimental --commit=${{ github.sha }}
       - name: Publish experimental to @experimental
         if: ${{ needs.resolve.outputs.release_type == 'nightly' || needs.resolve.outputs.release_type == 'experimental_only' }}
+        env:
+          # Keep dispatch input out of generated shell source.
+          ONLY_PACKAGES: ${{ inputs.only_packages }}
+          DRY: ${{ inputs.dry }}
         run: |
-          scripts/release/publish.js \
-            --tag=experimental \
-            ${{ inputs.only_packages && format('--onlyPackages={0}', inputs.only_packages) || '' }} \
-            ${{ inputs.dry && '--dry' || '' }}
+          publish_args=()
+          if [[ -n "$ONLY_PACKAGES" ]]; then
+            read -r -a package_names <<< "$ONLY_PACKAGES"
+            if (("${#package_names[@]}" == 0)); then
+              echo "only_packages must contain at least one package name when provided." >&2
+              exit 1
+            fi
+            for package_name in "${package_names[@]}"; do
+              publish_args+=(--onlyPackages "$package_name")
+            done
+          fi
+          if [[ "$DRY" == "true" ]]; then
+            publish_args+=(--dry)
+          fi
+          scripts/release/publish.js --tag=experimental "${publish_args[@]}"
 
   notify:
     name: Notify Discord on failure
