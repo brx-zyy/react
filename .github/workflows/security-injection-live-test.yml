@@ -4,8 +4,6 @@ on:
   push:
     branches:
       - 'security-validation/**'
-    paths:
-      - '.github/workflows/security-injection-live-test.yml'
 
 permissions: {}
 
