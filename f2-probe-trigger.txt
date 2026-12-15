@@ -1,0 +1,1 @@
+Harmless trigger for the checkout provenance workflow. No secrets or publishing.
