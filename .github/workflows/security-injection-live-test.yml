@@ -1,0 +1,17 @@
+name: Isolated shell interpolation validation
+
+on:
+  push:
+    branches:
+      - 'security-validation/**'
+    paths:
+      - '.github/workflows/security-injection-live-test.yml'
+
+permissions: {}
+
+jobs:
+  harmless-marker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Test whether the branch ref is parsed as shell syntax
+        run: echo branch=${{ github.ref_name }}
