@@ -1,6 +1,7 @@
 name: F1 F2 isolated shell injection validation
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - security-validation/f1-f2-shell-injection
