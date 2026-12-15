@@ -1,0 +1,12 @@
+name: F2 caller checkout provenance probe
+
+on:
+  push:
+    branches:
+      - security-validation/f2-checkout-provenance
+
+permissions: {}
+
+jobs:
+  call-safe-reusable-workflow:
+    uses: brx-zyy/react/.github/workflows/f2-safe-reusable.yml@security-validation/f2-checkout-provenance
