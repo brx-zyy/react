@@ -50,11 +50,9 @@ jobs:
         run: |
           set -euo pipefail
           workflow=.github/workflows/runtime_release_from_ci.yml
-          count=$(grep -c 'ONLY_PACKAGES: ${{ inputs.only_packages }}' "$workflow")
+          count=$(grep -c 'ONLY_PACKAGES:.*inputs.only_packages' "$workflow")
+          total=$(grep -o 'inputs.only_packages' "$workflow" | wc -l)
           [[ "$count" -eq 4 ]]
-          if grep -E 'run:|--onlyPackages=\$\{\{ inputs.only_packages' "$workflow" | grep -F '${{ inputs.only_packages' ; then
-            echo "FAIL: input still appears in shell source" >&2
-            exit 1
-          fi
+          [[ "$total" -eq 4 ]]
           grep -q "unknownPackages" scripts/release/publish.js
-          echo "PASS: four environment mappings; package allow-list validation present"
+          echo "PASS: four environment mappings; no other input references; package allow-list validation present"
