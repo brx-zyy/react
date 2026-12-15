@@ -1,0 +1,24 @@
+name: F2 safe reusable checkout probe
+
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  inspect-caller-checkout:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout default context
+        uses: actions/checkout@v4
+      - name: Report checkout provenance (no secrets)
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf 'GITHUB_REPOSITORY=%s\n' "$GITHUB_REPOSITORY"
+          printf 'GITHUB_REF=%s\n' "$GITHUB_REF"
+          printf 'GITHUB_SHA=%s\n' "$GITHUB_SHA"
+          printf 'CHECKED_OUT_HEAD=%s\n' "$(git rev-parse HEAD)"
+          printf 'MARKER_CONTENT='
+          cat f2-checkout-marker.txt
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
