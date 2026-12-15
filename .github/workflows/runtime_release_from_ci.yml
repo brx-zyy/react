@@ -160,6 +160,10 @@ jobs:
           publish_args=()
           if [[ -n "$ONLY_PACKAGES" ]]; then
             read -r -a package_names <<< "$ONLY_PACKAGES"
+            if (("${#package_names[@]}" == 0)); then
+              echo "only_packages must contain at least one package name when provided." >&2
+              exit 1
+            fi
             for package_name in "${package_names[@]}"; do
               publish_args+=(--onlyPackages "$package_name")
             done
@@ -178,6 +182,10 @@ jobs:
           publish_args=()
           if [[ -n "$ONLY_PACKAGES" ]]; then
             read -r -a package_names <<< "$ONLY_PACKAGES"
+            if (("${#package_names[@]}" == 0)); then
+              echo "only_packages must contain at least one package name when provided." >&2
+              exit 1
+            fi
             for package_name in "${package_names[@]}"; do
               publish_args+=(--onlyPackages "$package_name")
             done
@@ -206,6 +214,10 @@ jobs:
           publish_args=()
           if [[ -n "$ONLY_PACKAGES" ]]; then
             read -r -a package_names <<< "$ONLY_PACKAGES"
+            if (("${#package_names[@]}" == 0)); then
+              echo "only_packages must contain at least one package name when provided." >&2
+              exit 1
+            fi
             for package_name in "${package_names[@]}"; do
               publish_args+=(--onlyPackages "$package_name")
             done
@@ -229,6 +241,10 @@ jobs:
           publish_args=()
           if [[ -n "$ONLY_PACKAGES" ]]; then
             read -r -a package_names <<< "$ONLY_PACKAGES"
+            if (("${#package_names[@]}" == 0)); then
+              echo "only_packages must contain at least one package name when provided." >&2
+              exit 1
+            fi
             for package_name in "${package_names[@]}"; do
               publish_args+=(--onlyPackages "$package_name")
             done
