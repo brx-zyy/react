@@ -29,6 +29,14 @@ const run = async () => {
     }
 
     if (params.onlyPackages.length > 0) {
+      const unknownPackages = params.onlyPackages.filter(
+        packageName => !params.packages.includes(packageName)
+      );
+      if (unknownPackages.length > 0) {
+        throw new Error(
+          'Unknown or non-publishable package(s): ' + unknownPackages.join(', ')
+        );
+      }
       params.packages = params.packages.filter(packageName => {
         return params.onlyPackages.includes(packageName);
       });
