@@ -1,0 +1,100 @@
+name: React 19.3.1 full build and security validation
+
+on:
+  push:
+    branches:
+      - audit/react-19.3.1-full-validation
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: react-19.3.1-full-validation
+  cancel-in-progress: false
+
+jobs:
+  full-build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout audited source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20.19.0
+          cache: yarn
+          cache-dependency-path: |
+            yarn.lock
+            compiler/yarn.lock
+
+      - name: Activate Yarn Classic
+        run: |
+          corepack enable
+          corepack prepare yarn@1.22.22 --activate
+          node --version
+          yarn --version
+
+      - name: Install root workspace dependencies
+        run: yarn install --frozen-lockfile --network-timeout 600000
+
+      - name: Install compiler workspace dependencies
+        working-directory: compiler
+        run: yarn install --frozen-lockfile --network-timeout 600000
+
+      - name: Full React monorepo build
+        run: |
+          mkdir -p audit-logs
+          set -o pipefail
+          yarn build 2>&1 | tee audit-logs/full-build.log
+
+      - name: Build React DevTools standalone package
+        run: |
+          set -o pipefail
+          yarn workspace react-devtools-core build 2>&1 | tee audit-logs/devtools-build.log
+
+      - name: Full React Jest suite
+        run: |
+          set -o pipefail
+          yarn test --runInBand 2>&1 | tee audit-logs/full-jest.log
+
+      - name: Locate source-built ESM server bundle
+        id: esm
+        shell: bash
+        run: |
+          set -euo pipefail
+          BUNDLE="$(find build -type f -name 'react-server-dom-esm-server.node.development.js' -print -quit)"
+          test -n "$BUNDLE"
+          BUILT_DIR="$(dirname "$(dirname "$BUNDLE")")"
+          echo "bundle=$BUNDLE" | tee audit-logs/esm-bundle-path.txt
+          echo "built_dir=$BUILT_DIR" >> "$GITHUB_OUTPUT"
+
+      - name: Run ESM-01 source-built Flight action integration test
+        env:
+          ESM_BUILT_DIR: ${{ steps.esm.outputs.built_dir }}
+        run: |
+          set -o pipefail
+          node audit/react-19.3.1/esm/run.mjs 2>&1 | tee audit-logs/esm-01.log
+
+      - name: Run SSR-CUSTOM-01 source-built renderer and DOM execution test
+        env:
+          REACT_BUILD_ROOT: build/oss-stable
+        run: |
+          set -o pipefail
+          node audit/react-19.3.1/ssr/custom-element.mjs 2>&1 | tee audit-logs/ssr-custom-01.log
+
+      - name: Upload build and security test logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: react-19.3.1-full-build-security-results
+          path: |
+            audit-logs/
+            audit/react-19.3.1/
+          if-no-files-found: warn
+          retention-days: 30
