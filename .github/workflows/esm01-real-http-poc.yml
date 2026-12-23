@@ -48,22 +48,28 @@ jobs:
       - name: Build actual React ESM server bundle
         run: yarn build react-server-dom-esm-server.node,react-dom.react-server,react.react-server --type=NODE_DEV
 
-      - name: Stage generated React server-condition entrypoints
+      - name: Stage generated React server-condition entrypoints and CJS bundles
         run: |
           set -euo pipefail
-          test -f build/oss-experimental/react-dom/react-dom.react-server.js
-          test -f build/oss-experimental/react/react.react-server.js
-          cp build/oss-experimental/react-dom/react-dom.react-server.js packages/react-dom/react-dom.react-server.js
-          cp build/oss-experimental/react/react.react-server.js packages/react/react.react-server.js
-          echo "Staged generated react-dom and react server-condition entrypoints"
+          CHANNEL=build/oss-stable-semver
+          test -f "$CHANNEL/react-dom/react-dom.react-server.js"
+          test -f "$CHANNEL/react-dom/cjs/react-dom.react-server.development.js"
+          test -f "$CHANNEL/react/react.react-server.js"
+          test -f "$CHANNEL/react/cjs/react.react-server.development.js"
+          mkdir -p packages/react-dom/cjs packages/react/cjs
+          cp "$CHANNEL/react-dom/react-dom.react-server.js" packages/react-dom/react-dom.react-server.js
+          cp "$CHANNEL/react-dom/cjs/react-dom.react-server.development.js" packages/react-dom/cjs/react-dom.react-server.development.js
+          cp "$CHANNEL/react/react.react-server.js" packages/react/react.react-server.js
+          cp "$CHANNEL/react/cjs/react.react-server.development.js" packages/react/cjs/react.react-server.development.js
+          echo "Staged matching stable-semver React server-condition entrypoints and CJS bundles"
 
       - name: Locate compiled bundle
         id: bundle
         shell: bash
         run: |
           set -euo pipefail
-          BUNDLE="$(find build packages/react-server-dom-esm -type f -name 'react-server-dom-esm-server.node.development.js' -print -quit)"
-          test -n "$BUNDLE"
+          BUNDLE="build/oss-stable-semver/react-server-dom-esm/cjs/react-server-dom-esm-server.node.development.js"
+          test -f "$BUNDLE"
           echo "bundle=$BUNDLE" >> "$GITHUB_OUTPUT"
           echo "Compiled bundle: $BUNDLE"
           ls -lh "$BUNDLE"
@@ -76,7 +82,7 @@ jobs:
           mkdir -p /tmp/esm01-lab/app-root /tmp/esm01-lab/outside-root
           cat > /tmp/esm01-lab/outside-root/marker.mjs <<'EOF'
           import {writeFileSync} from 'node:fs';
-          writeFileSync(process.env.ESM01_MARKER, 'OUTSIDE_ROOT_MODULE_EXECUTED\n');
+          writeFileSync(process.env.ESM01_MARKER, 'OUTSIDE_ROOT_MODULE_EXECUTED\\n');
           export function trigger() {
             return 'OUTSIDE_ROOT_MODULE_EXECUTED';
           }
