@@ -19,6 +19,15 @@ jobs:
       - name: Checkout audited React source
         uses: actions/checkout@v4
 
+      - name: Set up Java for Closure Compiler
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '11.0.22'
+
+      - name: Verify Java toolchain
+        run: java -version
+
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
@@ -50,7 +59,7 @@ jobs:
 
       - name: Run harmless HTTP-triggered outside-root marker test
         env:
-          REACT_ESM_BUNDLE: \${{ steps.bundle.outputs.bundle }}
+          REACT_ESM_BUNDLE: ${{ steps.bundle.outputs.bundle }}
         run: |
           set -euo pipefail
           mkdir -p /tmp/esm01-lab/app-root /tmp/esm01-lab/outside-root
