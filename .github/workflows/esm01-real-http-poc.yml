@@ -46,7 +46,16 @@ jobs:
         run: yarn install --frozen-lockfile --non-interactive
 
       - name: Build actual React ESM server bundle
-        run: yarn build react-server-dom-esm-server.node --type=NODE_DEV
+        run: yarn build react-server-dom-esm-server.node,react-dom.react-server,react.react-server --type=NODE_DEV
+
+      - name: Stage generated React server-condition entrypoints
+        run: |
+          set -euo pipefail
+          test -f build/oss-experimental/react-dom/react-dom.react-server.js
+          test -f build/oss-experimental/react/react.react-server.js
+          cp build/oss-experimental/react-dom/react-dom.react-server.js packages/react-dom/react-dom.react-server.js
+          cp build/oss-experimental/react/react.react-server.js packages/react/react.react-server.js
+          echo "Staged generated react-dom and react server-condition entrypoints"
 
       - name: Locate compiled bundle
         id: bundle
