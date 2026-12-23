@@ -33,7 +33,7 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
-          node-version: 24.22.1
+          node-version: 18.20.8
           cache: yarn
 
       - name: Enable Yarn Classic
@@ -135,4 +135,4 @@ jobs:
           console.log('RESULT=CONFIRMED_REAL_COMPILED_REACT_HTTP_MODULE_EXECUTION');
           EOF
 
-          node /tmp/esm01-http-poc.mjs
+          node --experimental-specifier-resolution=node --conditions=react-server /tmp/esm01-http-poc.mjs
